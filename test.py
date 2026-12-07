@@ -19,10 +19,10 @@ class TestApp(ctk.CTk):
             text="Click a button to open a messagebox",
             font=ctk.CTkFont(size=16, weight="bold"),
         )
-        header.pack(pady=(14, 8))
+        header.pack(side="top", pady=(14, 8))
 
         grid = ctk.CTkFrame(self)
-        grid.pack(fill="both", expand=True, padx=12, pady=8)
+        grid.pack(side="top", fill="both", expand=True, padx=12, pady=8)
 
         tests = [
             ("Info (1 button)", self.t_info),
@@ -43,6 +43,13 @@ class TestApp(ctk.CTk):
             ("Cancel button = circle", self.t_circle),
             ("Cancel button = none", self.t_none),
             ("No master (screen center)", self.t_no_master),
+            ("Custom button size", self.t_button_size),
+            ("Corner radius 0", self.t_corner_radius),
+            ("Border width 4", self.t_border_width),
+            ("Not topmost", self.t_topmost_false),
+            ("Invalid icon path", self.t_invalid_icon),
+            ("Tiny geometry", self.t_tiny_geometry),
+            ("Too many options (raises)", self.t_too_many_options),
         ]
 
         for i, (label, cmd) in enumerate(tests):
@@ -54,9 +61,17 @@ class TestApp(ctk.CTk):
         for r in range((len(tests) + 2) // 3):
             grid.grid_rowconfigure(r, weight=1, uniform="row")
 
-    def _show(self, **kwargs) -> None:
+    _UNSET = object()
+
+    def _show(self, master=_UNSET, **kwargs) -> None:
+        if master is _UNSET:
+            master = self
         try:
-            box = CTkMessagebox(master=self, **kwargs)
+            box = CTkMessagebox(master=master, **kwargs)
+            box.after(
+                30_000,
+                lambda: box.button_event("TIMEOUT") if box.winfo_exists() else None,
+            )
             answer = box.get()
         except Exception as exc:
             traceback.print_exc()
@@ -134,9 +149,9 @@ class TestApp(ctk.CTk):
     def t_options_list(self) -> None:
         self._show(
             title="From options list",
-            message="Order comes from the options list.",
+            message="Option order should match the list: Yes, No, Cancel.",
             icon="question",
-            options=["Cancel", "No", "Yes"],
+            options=["Yes", "No", "Cancel"],
         )
 
     def t_left(self) -> None:
@@ -175,22 +190,26 @@ class TestApp(ctk.CTk):
             button_color=("#ff9f1c", "#3a86ff"),
             button_text_color="#101010",
             button_hover_color="#ffbf69",
+            cancel_button="circle",
             cancel_button_color="#ff9f1c",
         )
 
     def t_fade(self) -> None:
         self._show(
             title="Fade in",
-            message="This box fades in over ~40 steps.",
+            message="This box fades in over ~400 ms.",
             icon="info",
             option_1="OK",
-            fade_in_duration=40,
+            fade_in_duration=400,
         )
 
     def t_header(self) -> None:
         self._show(
             title="Header mode",
-            message="In header mode the title bar is hidden.",
+            message=(
+                "In header mode the OS title bar is kept and the custom "
+                "in-window close button is hidden."
+            ),
             icon="info",
             option_1="OK",
             header=True,
@@ -215,12 +234,15 @@ class TestApp(ctk.CTk):
     def t_focus_sound(self) -> None:
         self._show(
             title="Focus + sound",
-            message="Option 2 has focus. Use Left/Right arrows and Enter.",
+            message=(
+                "Option 2 has focus. Use Left/Right arrows and Enter. "
+                "Escape or the close button returns None."
+            ),
             icon="question",
             option_1="One",
             option_2="Two",
             option_3="Three",
-            option_focus=2,
+            initial_focus=2,
             sound=True,
         )
 
@@ -244,11 +266,89 @@ class TestApp(ctk.CTk):
 
     def t_no_master(self) -> None:
         self._show(
+            master=None,
             title="Screen centered",
             message="This dialog has no master and centers on the screen.",
             icon="info",
             option_1="OK",
         )
+
+    def t_button_size(self) -> None:
+        self._show(
+            title="Custom button size",
+            message="button_width=120, button_height=36.",
+            icon="info",
+            option_1="One",
+            option_2="Two",
+            button_width=120,
+            button_height=36,
+        )
+
+    def t_corner_radius(self) -> None:
+        self._show(
+            title="Corner radius 0",
+            message="Square corners.",
+            icon="info",
+            option_1="OK",
+            corner_radius=0,
+        )
+
+    def t_border_width(self) -> None:
+        self._show(
+            title="Border width 4",
+            message="Thick border.",
+            icon="info",
+            option_1="OK",
+            border_width=4,
+            border_color="#ff9f1c",
+        )
+
+    def t_topmost_false(self) -> None:
+        self._show(
+            title="Not topmost",
+            message="Transient to master, not forced topmost.",
+            icon="info",
+            option_1="OK",
+            topmost=False,
+        )
+
+    def t_invalid_icon(self) -> None:
+        self._show(
+            title="Bad icon path",
+            message="Icon path doesn't exist; should fall back to no icon.",
+            icon="/nonexistent/path/to/icon.png",
+            option_1="OK",
+        )
+
+    def t_tiny_geometry(self) -> None:
+        self._show(
+            title="Tiny geometry",
+            message="Requested 100x50; library clamps to 250x150.",
+            icon="info",
+            option_1="OK",
+            width=100,
+            height=50,
+        )
+
+    def t_too_many_options(self) -> None:
+        box = None
+        try:
+            box = CTkMessagebox(
+                master=self,
+                title="Should raise",
+                message="Too many options",
+                options=["A", "B", "C", "D"],
+            )
+        except ValueError as exc:
+            self.status.configure(text=f"OK: raised ValueError: {exc}")
+            return
+        except Exception as exc:
+            self.status.configure(text=f"WRONG EXC: {exc!r}")
+            return
+        finally:
+            if box is not None and box.winfo_exists():
+                box.destroy()
+        self.status.configure(text="ERROR: no exception raised for 4 options")
 
 
 if __name__ == "__main__":

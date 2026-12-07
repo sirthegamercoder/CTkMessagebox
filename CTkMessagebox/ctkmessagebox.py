@@ -1,7 +1,7 @@
 """
 CustomTkinter Messagebox
 Author: sirthegamercoder
-Version: 3.5
+Version: 3.6
 """
 
 from __future__ import annotations
@@ -59,8 +59,19 @@ class CTkMessagebox(customtkinter.CTkToplevel):
         fade_in_duration: int = 0,
         sound: bool = False,
         wraplength: int = 0,
-        option_focus: Optional[Literal[1, 2, 3]] = None,
+        initial_focus: Optional[Literal[1, 2, 3]] = None,
     ) -> None:
+
+        if options is not None:
+            opts = list(options)
+            if len(opts) > 3:
+                raise ValueError("CTkMessagebox supports at most 3 options")
+            if len(opts) >= 1:
+                option_1 = opts[0]
+            if len(opts) >= 2:
+                option_2 = opts[1]
+            if len(opts) >= 3:
+                option_3 = opts[2]
 
         super().__init__()
 
@@ -69,6 +80,7 @@ class CTkMessagebox(customtkinter.CTkToplevel):
         self._closing = False
         self._fade_job: Optional[str] = None
         self._return_funcid: Optional[str] = None
+        self._return_button: Optional[customtkinter.CTkButton] = None
         self.option_focus: Optional[int] = None
         self.selected_button: Optional[customtkinter.CTkButton] = None
         self.selected_option: Optional[str] = None
@@ -104,7 +116,7 @@ class CTkMessagebox(customtkinter.CTkToplevel):
 
         if topmost:
             self.attributes("-topmost", True)
-        else:
+        elif master is not None:
             self.transient(master)
 
         if sys.platform.startswith("win"):
@@ -132,15 +144,6 @@ class CTkMessagebox(customtkinter.CTkToplevel):
         self.protocol("WM_DELETE_WINDOW", self.button_event)
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(0, weight=1)
-
-        if options:
-            opts = list(options)
-            if len(opts) >= 1:
-                option_1 = opts[-1]
-            if len(opts) >= 2:
-                option_2 = opts[-2]
-            if len(opts) >= 3:
-                option_3 = opts[-3]
 
         self.bg_color = (
             self._apply_appearance_mode(
@@ -224,6 +227,7 @@ class CTkMessagebox(customtkinter.CTkToplevel):
         if self.dot_color == "transparent":
             self.dot_color = self.bg_color
 
+        self._icon_source = icon
         size = self._resolve_icon_size(icon_size)
         self.icon = self.load_icon(icon, size) if icon else None
 
@@ -338,13 +342,13 @@ class CTkMessagebox(customtkinter.CTkToplevel):
             self.title_label.configure(text="")
             self.title_label.grid_configure(pady=0)
             if self.button_close is not None:
-                self.button_close.configure(text_color=self.bg_color)
+                self.button_close.grid_remove()
             self.frame_top.configure(corner_radius=0)
 
         self.after_idle(self._grab_and_bind_keys)
 
-        if option_focus in (1, 2, 3):
-            self.after_idle(lambda: self.focus_button(option_focus))
+        if initial_focus in (1, 2, 3):
+            self.after_idle(lambda: self.focus_button(initial_focus))
         elif (
             self.option_text_2 is None and self.option_text_3 is None and self.button_1
         ):
@@ -408,19 +412,13 @@ class CTkMessagebox(customtkinter.CTkToplevel):
     def _layout_buttons(self) -> None:
         has2 = self.button_2 is not None
         has3 = self.button_3 is not None
-        span = 1 if self.button_width else 2
+        span = 1
 
         if self.justify == "center":
             if has3:
-                cols = [4, 2, 0]
-            elif has2:
-                cols = [2, 3, 0]
-            else:
-                cols = [2, 0, 0]
-            if has3:
-                self._grid(self.button_1, 2, cols[0], span, (0, 10))
-                self._grid(self.button_2, 2, cols[1], span, (10, 10))
-                self._grid(self.button_3, 2, cols[2], span, (10, 0))
+                self._grid(self.button_1, 2, 4, span, (0, 10))
+                self._grid(self.button_2, 2, 2, span, (10, 10))
+                self._grid(self.button_3, 2, 0, span, (10, 0))
             elif has2:
                 self._grid(self.button_1, 2, 2, 2, (0, 5))
                 self._grid(self.button_2, 2, 4, 2, (5, 0))
@@ -430,30 +428,20 @@ class CTkMessagebox(customtkinter.CTkToplevel):
         elif self.justify == "left":
             if has3:
                 self._grid(self.button_3, 2, 0, span, (10, 0))
-                self._grid(
-                    self.button_2, 2, 2 if not self.button_width else 1, span, (10, 10)
-                )
-                self._grid(
-                    self.button_1, 2, 4 if not self.button_width else 2, span, (0, 10)
-                )
+                self._grid(self.button_2, 2, 1, span, (10, 10))
+                self._grid(self.button_1, 2, 2, span, (0, 10))
             elif has2:
                 self._grid(self.button_2, 2, 0, span, (10, 0))
-                self._grid(
-                    self.button_1, 2, 2 if not self.button_width else 1, span, (10, 10)
-                )
+                self._grid(self.button_1, 2, 1, span, (10, 10))
             else:
                 self._grid(self.button_1, 2, 0, span, (10, 0))
 
         else:
-            if self.button_width:
-                cols = [5, 4, 3]
-            else:
-                cols = [4, 2, 0]
-            self._grid(self.button_1, 2, cols[0], span, (0, 10))
+            self._grid(self.button_1, 2, 5, span, (0, 10))
             if has2:
-                self._grid(self.button_2, 2, cols[1], span, (10, 10))
+                self._grid(self.button_2, 2, 4, span, (10, 10))
             if has3:
-                self._grid(self.button_3, 2, cols[2], span, (10, 0))
+                self._grid(self.button_3, 2, 3, span, (10, 0))
 
     def _grid(
         self,
@@ -484,16 +472,18 @@ class CTkMessagebox(customtkinter.CTkToplevel):
         self, button: customtkinter.CTkButton, option: Optional[str]
     ) -> None:
         self._unbind_return()
+        self._return_button = button
         self._return_funcid = button.bind(
             "<Return>", lambda event, opt=option: self.button_event(opt), add="+"
         )
 
     def _unbind_return(self) -> None:
-        if self.selected_button is not None and self._return_funcid is not None:
+        if self._return_button is not None and self._return_funcid is not None:
             try:
-                self.selected_button.unbind("<Return>", self._return_funcid)
+                self._return_button.unbind("<Return>", self._return_funcid)
             except Exception:
                 pass
+        self._return_button = None
         self._return_funcid = None
 
     def _grab_and_bind_keys(self) -> None:
@@ -523,9 +513,38 @@ class CTkMessagebox(customtkinter.CTkToplevel):
             return
         if needed <= self.height / 2:
             return
+
+        max_h = max(self.height, int(self.winfo_screenheight()) - 80)
         new_height = int(needed - self.height / 2 + self.height)
+        new_height = min(new_height, max_h)
+        if new_height == self.height:
+            return
+
         self.height = new_height
-        self.geometry(f"{self.width}x{new_height}+{self.winfo_x()}+{self.winfo_y()}")
+
+        self.button_height = int(_clamp(self.button_height, 1, self.height / 4 - 20))
+
+        if self._icon_source:
+            new_size = self._resolve_icon_size(None)
+            new_icon = self.load_icon(self._icon_source, new_size)
+            if new_icon is not None:
+                try:
+                    self.info.configure(image=new_icon)
+                    self.icon = new_icon
+                except Exception:
+                    pass
+
+        if self.selected_button is not None and self.option_focus is not None:
+            try:
+                self.selected_button.configure(border_width=3)
+            except Exception:
+                pass
+
+        x = self.winfo_x()
+        y = self.winfo_y()
+
+        y = min(y, max(0, int(self.winfo_screenheight()) - new_height - 40))
+        self.geometry(f"{self.width}x{new_height}+{x}+{y}")
 
     def place_widget(self, widget, x: int = 10, y: int = 10, **args):
         args.pop("master", None)
@@ -580,10 +599,6 @@ class CTkMessagebox(customtkinter.CTkToplevel):
         self, icon: str, size: Tuple[int, int]
     ) -> Optional[customtkinter.CTkImage]:
         key = (icon, size)
-        if key in self._ICON_CACHE:
-            cached = self._ICON_CACHE[key]
-            self._set_window_icon(icon)
-            return cached
 
         if icon in ("check", "cancel", "info", "question", "warning"):
             image_path = os.path.join(
@@ -592,6 +607,14 @@ class CTkMessagebox(customtkinter.CTkToplevel):
         else:
             image_path = icon
 
+        if key in self._ICON_CACHE:
+            try:
+                self._window_bitmap = ImageTk.PhotoImage(file=image_path)
+            except Exception:
+                self._window_bitmap = None
+            self._set_window_icon(icon)
+            return self._ICON_CACHE[key]
+
         try:
             pil_image = Image.open(image_path)
         except Exception:
@@ -599,7 +622,10 @@ class CTkMessagebox(customtkinter.CTkToplevel):
 
         ctk_image = customtkinter.CTkImage(pil_image, size=size)
         self._ICON_CACHE[key] = ctk_image
-        self._window_bitmap = ImageTk.PhotoImage(file=image_path)
+        try:
+            self._window_bitmap = ImageTk.PhotoImage(file=image_path)
+        except Exception:
+            self._window_bitmap = None
         self._set_window_icon(icon)
         return ctk_image
 
