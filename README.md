@@ -176,11 +176,7 @@ Use `initial_focus=1`, `2`, or `3` to pre-select a button when the dialog opens.
 | _initial_focus_    | pre-select a button by index (`1`, `2`, or `3`)                                                                                                      |
 | _fade_in_duration_ | total fade-in/fade-out duration in **milliseconds**; `0` disables (default `0`)                                                                      |
 
-<h2 align="center">Icons</h2>
-
-**Default icons:** `check`, `cancel`, `info`, `question`, `warning`
-
-<div align="center">
+<h2>Icons</h2>
 
 | Parameters             | Description                                                                       |
 | ---------------------- | --------------------------------------------------------------------------------- |
@@ -218,15 +214,9 @@ Use `initial_focus=1`, `2`, or `3` to pre-select a button when the dialog opens.
 | _initial_focus_        | select an option by default when `Enter` key is pressed                           |
 | **_fade_in_duration_** | enable a fade-in and fade-out animation (int, default is 0)                       |
 
-</div>
-
-<br>
-
-<h2 align="center"> Icons </h2>
+<h2 align="center"> Default icons </h2>
 
 <div align="center">
-
-**Default icons:**
 
 ![icons](https://user-images.githubusercontent.com/89206401/221258403-aafea575-856e-4f4e-b3af-f995785c9879.png)
 
@@ -234,11 +224,13 @@ Use `initial_focus=1`, `2`, or `3` to pre-select a button when the dialog opens.
 
 **For custom images, just use `icon="image_path.png"`**
 
+<div>
+
 <h2 align="center">Platform notes</h2>
 
 - **Linux:** Window corner rounding is disabled (`corner_radius` is forced to `0`), and window transparency reverts to `#000001`, which may appear as a small black rectangle depending on the window manager you’re using.
-- **macOS:** The close button uses the `"circle"` style by default.
-- **Windows:** The close button uses the `"cross"` style by default and uses the system’s built-in transparency handling.
+- **macOS:** The close button uses the `circle` style by default.
+- **Windows:** The close button uses the `cross` style by default and uses the system’s built-in transparency handling.
 
 ## That's all!
 
