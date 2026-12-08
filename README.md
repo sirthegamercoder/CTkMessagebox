@@ -43,6 +43,8 @@ Both dependencies are installed automatically when you install via `pip` (see be
 pip install CTkMessagebox@git+https://github.com/sirthegamercoder/CTkMessagebox
 ```
 
+> Git is required (optional)
+
 [<img alt="GitHub repo size" src="https://img.shields.io/github/repo-size/sirthegamercoder/CTkMessagebox?&color=green&label=Source%20Code&logo=Python&logoColor=yellow&style=for-the-badge" width="300">](https://github.com/sirthegamercoder/CTkMessagebox/archive/refs/heads/main.zip)
 
 </div>
