@@ -47,14 +47,6 @@ pip install CTkMessagebox@git+https://github.com/sirthegamercoder/CTkMessagebox
 
 </div>
 
-<h2 align="center">How it looks</h2>
-
-<div align="center">
-
-![Screenshot](https://user-images.githubusercontent.com/89206401/221258593-75058878-b598-40c3-828a-1d44a6cefb73.jpg)
-
-</div>
-
 <h2 align="center">Example</h2>
 
 ```python
@@ -213,16 +205,6 @@ Use `initial_focus=1`, `2`, or `3` to pre-select a button when the dialog opens.
 | _wraplength_           | change the text wrapping length                                                   |
 | _initial_focus_        | select an option by default when `Enter` key is pressed                           |
 | **_fade_in_duration_** | enable a fade-in and fade-out animation (int, default is 0)                       |
-
-<h2 align="center"> Default icons </h2>
-
-<div align="center">
-
-![icons](https://user-images.githubusercontent.com/89206401/221258403-aafea575-856e-4f4e-b3af-f995785c9879.png)
-
-(_These icons are created using Paint.NET, free to use!_)
-
-**For custom images, just use `icon="image_path.png"`**
 
 <div>
 
