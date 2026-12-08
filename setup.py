@@ -12,4 +12,9 @@ setup(
     package_data={
         "CTkMessagebox": ["icons/*"],
     },
+    entry_points={
+        "pyinstaller40": [
+            "hook-dirs = CTkMessagebox._pyinstaller:get_hook_dirs",
+        ],
+    },
 )
