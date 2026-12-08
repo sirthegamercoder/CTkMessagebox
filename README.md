@@ -138,11 +138,11 @@ Use `initial_focus=1`, `2`, or `3` to pre-select a button when the dialog opens.
 | **_option_2_**  | text on the second button                                                                                                                              |
 | **_option_3_**  | text on the third button                                                                                                                               |
 | _options_       | pass a list of up to 3 option labels, **in display order**; raises `ValueError` if longer                                                              |
-| **_icon_**      | `"check"`, `"cancel"`, `"info"`, `"question"`, `"warning"`, a file path, or `None` to disable. Invalid paths silently render no icon. Default `"info"` |
+| **_icon_**      | `check`, `cancel`, `info`, `question`, `warning`, a file path, or `None` to disable. Invalid paths silently render no icon. Default `info` |
 | _icon_size_     | manually set the icon size as a `(width, height)` tuple                                                                                                |
 | _font_          | font of the messagebox text (`CTkFont` or a `(family, size)` tuple)                                                                                    |
 | _wraplength_    | text wrapping length in pixels                                                                                                                         |
-| _justify_       | button alignment: `"left"`, `"center"`, or `"right"` (message text is always left-aligned)                                                             |
+| _justify_       | button alignment: `left`, `center`, or `right` (message text is always left-aligned)                                                             |
 | _button_width_  | width of the buttons in px (default: `width / 4`)                                                                                                      |
 | _button_height_ | height of the buttons in px (default: `28`)                                                                                                            |
 
@@ -160,8 +160,8 @@ Use `initial_focus=1`, `2`, or `3` to pre-select a button when the dialog opens.
 | _text_color_          | color of the message text                                                                                                                                    |
 | _title_color_         | color of the title text                                                                                                                                      |
 | _corner_radius_       | corner roundness of the messagebox window (clamped to `[0, 30]`; forced to `0` on Linux)                                                                     |
-| _cancel_button_       | `"circle"`, `"cross"`, or `"none"` (string) — pick the close-button style, or omit it entirely with `"none"`. Omit the parameter to use the platform default |
-| _cancel_button_color_ | color of the close button; set to `"transparent"` to make it invisible-but-clickable (use `cancel_button="none"` to remove it)                               |
+| _cancel_button_       | `circle`, `cross`, or `none` (string) - pick the close-button style, or omit it entirely with `none`. Omit the parameter to use the platform default |
+| _cancel_button_color_ | color of the close button; set to `transparent` to make it invisible-but-clickable (use `cancel_button="none"` to remove it)                               |
 
 ### Behavior
 
@@ -170,7 +170,7 @@ Use `initial_focus=1`, `2`, or `3` to pre-select a button when the dialog opens.
 | _master_           | parent window (optional); the box spawns at the center of the parent, or of the screen if omitted                                                    |
 | _width_            | width of the window in px (default `400`, minimum `250`)                                                                                             |
 | _height_           | height of the window in px (default `200`, minimum `150`)                                                                                            |
-| _header_           | keep the OS title bar instead of using `overrideredirect` (bool). In this mode the custom in-window close button is hidden — use the OS close button |
+| _header_           | keep the OS title bar instead of using `overrideredirect` (bool). In this mode the custom in-window close button is hidden, use the OS close button |
 | _topmost_          | keep the dialog above all other windows (default `True`). When `False`, the dialog is made transient to the master instead                           |
 | _sound_            | play the system bell when the dialog opens (bool)                                                                                                    |
 | _initial_focus_    | pre-select a button by index (`1`, `2`, or `3`)                                                                                                      |
