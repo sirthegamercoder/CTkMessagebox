@@ -119,7 +119,7 @@ app.mainloop()
 | `Left` / `Right` | Move focus between option buttons                                     |
 | `Enter`          | Activate the focused option (or the single button if only one exists) |
 
-Use `option_focus=1`, `2`, or `3` to pre-select a button when the dialog opens.
+Use `initial_focus=1`, `2`, or `3` to pre-select a button when the dialog opens.
 
 <h2 align="center">Options</h2>
 
